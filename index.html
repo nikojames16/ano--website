@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Do You Love Me?</title>
+<style>
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+.video-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.video-background video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+#main-page, .love-page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+  color: white;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 30px;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 1.2rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#yes {
+  background: #ff4da6;
+  color: white;
+  z-index: 2;
+  position: absolute;
+}
+
+#no {
+  background: #666;
+  color: white;
+  position: absolute;
+  z-index: 1;
+}
+
+.love-page img {
+  width: 200px;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="video-background">
+  <video autoplay muted loop>
+    <source src="https://motionbgs.com/media/3567/colorful-valentines.960x540.mp4" type="video/mp4">
+  </video>
+</div>
+
+<div id="main-page">
+  <h1>Do you love me?</h1>
+  <button id="yes">YES 💖</button>
+  <button id="no">NO 💔</button>
+</div>
+
+<div id="love-page" class="love-page" style="display: none;">
+  <h1>I LOVE YOU TOO 💕</h1>
+  <img src="https://i.pinimg.com/originals/1e/31/32/1e31323bae63dd3b0224b75bac7d58a5.gif" alt="Cute Sticker">
+
+  <!-- FIXED: Added id and repo-friendly path -->
+  <audio id="love-song" controls>
+    <source src="c:\Users\NIKO JAMES\Desktop\Rico Blanco - Youll Be Safe Here (Official Lyric Video).mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+</div>
+
+<script>
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const mainPage = document.getElementById("main-page");
+const lovePage = document.getElementById("love-page");
+const loveSong = document.getElementById("love-song");
+
+const gap = 50; // 1-inch gap
+
+window.onload = () => {
+  const heading = mainPage.querySelector("h1");
+  const headingRect = heading.getBoundingClientRect();
+
+  // YES button position
+  yesBtn.style.left = (window.innerWidth/2 - yesBtn.offsetWidth - gap/2) + "px";
+  yesBtn.style.top = (headingRect.bottom + 20) + "px"; // 20px below heading
+
+  // NO button same size and right of YES
+  noBtn.style.width = yesBtn.offsetWidth + "px";
+  noBtn.style.height = yesBtn.offsetHeight + "px";
+  noBtn.style.left = (window.innerWidth/2 + gap/2) + "px";
+  noBtn.style.top = (headingRect.bottom + 20) + "px";
+};
+
+// Heart path function
+function heartPath(t, centerX, centerY, scale=20) {
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+  return {
+    left: centerX + x*scale - noBtn.offsetWidth/2,
+    top: centerY - y*scale - noBtn.offsetHeight/2
+  };
+}
+
+let t = 0;
+let isMoving = false;
+
+function moveStep() {
+  if (!isMoving) return;
+  const centerX = window.innerWidth/2;
+  const centerY = yesBtn.offsetTop + yesBtn.offsetHeight/2;
+  const pos = heartPath(t, centerX, centerY, 20);
+  noBtn.style.left = pos.left + "px";
+  noBtn.style.top = pos.top + "px";
+  t += 0.05;
+  if (t > Math.PI*2) t = 0;
+  requestAnimationFrame(moveStep);
+}
+
+noBtn.addEventListener("mouseenter", () => {
+  if (!isMoving) { isMoving = true; moveStep(); }
+});
+
+noBtn.addEventListener("mouseleave", () => { isMoving = false; });
+
+yesBtn.addEventListener("click", () => {
+  mainPage.style.display = "none";
+  lovePage.style.display = "flex";
+  loveSong.play();
+});
+</script>
+</body>
+</html>
